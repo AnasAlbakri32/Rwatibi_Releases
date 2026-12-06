@@ -50,6 +50,7 @@ async function ctlRefresh() {
 }
 // التفعيل بالمسح (QR): التطبيق المرافق للمطوّر يكتب act/<معرّف الجهاز>.json في مستودع التحديثات العام: {key, at}
 // المعرّف = أول 32 خانة من sha256 لرمز الجهاز (أحرف كبيرة وأرقام فقط). المفتاح موقّع ومربوط بالجهاز فلا ينفع غيره، ويُهمل ما لا يزيد at عمّا طُبّق سابقاً.
+const devTopic = () => 'rwb-dev-' + sign('devpush', 'topic').slice(0, 24);
 const ACT_REPO = 'AnasAlbakri32/Rwatibi_Releases';
 const actId = m => crypto.createHash('sha256').update(String(m).toUpperCase().replace(/[^A-Z0-9]/g, '')).digest('hex').slice(0, 32);
 // raw.githubusercontent يُبقي الملف (والغائب أيضاً) نحو 5 دقائق مهما تغيّر الاستعلام، فنقرأ رمز آخر إيداع أولاً (طلب شرطي ETag لا يُحسب في حد الاستعمال)
@@ -85,6 +86,11 @@ async function report(force) {
     let v = ''; try { v = require('../../package.json').version; } catch (_) {}
     const r = await fetch('https://ntfy.sh/rwb-' + actId(m), { method: 'POST', body: JSON.stringify({ s: st, v, at: Date.now() }), signal: AbortSignal.timeout(8000) });
     if (r.ok) metaWrite('rep', { s: st, at: Date.now() });
+    if (r.ok && (force || last.s !== st)) {   // إشعار فوري على هاتف المطوّر عبر تطبيق ntfy: قناة سرّية مشتقة من مفتاح التوقيع، عند تغيّر الحالة فقط
+      const di = L.deviceInfo(), who = [di.n, di.u].filter(Boolean).join(' — ');
+      await fetch('https://ntfy.sh', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(8000),
+        body: JSON.stringify({ topic: devTopic(), title: on ? 'رواتبي: تم تفعيل البرنامج لدى الزبون' : 'رواتبي: أُطفئ التفعيل لدى الزبون', message: (who || 'جهاز') + (v ? ' — النسخة ' + v : ''), priority: 4, tags: [on ? 'white_check_mark' : 'no_entry'] }) }).catch(() => {});
+    }
   } catch (_) {}
 }
 let at = -1e15, busy = false;
@@ -109,4 +115,4 @@ function effective() {
   return eff;
 }
 function apply() { try { const e = S.isOpen() ? effective() : { enabled: true }; S.setReadonly(e.enabled ? null : (e.message || 'أوقف المطوّر التعديل على هذه النسخة — البرنامج للعرض فقط')); } catch (_) {} }
-module.exports = { actPoll, report, poke, effective, apply, cfg, gh, cleanTok, DEFAULT_REPO };
+module.exports = { devTopic, actPoll, report, poke, effective, apply, cfg, gh, cleanTok, DEFAULT_REPO };

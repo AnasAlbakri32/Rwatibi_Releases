@@ -1,9 +1,9 @@
 {
- "version": "5.5.21",
+ "version": "5.5.22",
  "notes": [
-  "إصلاح الشاشة البيضاء التي كانت تظهر عند عرض شاشة التفعيل أو الحظر بسبب خطأ في توليد رمز QR."
+  "إشعار فوري للمطوّر على هاتفه عند تفعيل البرنامج لدى الزبون أو إطفائه، عبر قناة سرّية في تطبيق ntfy."
  ],
- "generated_at": "2026-12-06T04:41:02.212Z",
+ "generated_at": "2026-12-06T04:57:13.165Z",
  "files": {
   "dist/assets/Activation-DTfYaEL2.js": {
    "sha256": "b791b9d2e5de50c2bd5e2a6a72ac26b0287007b2fad6bfde368e624fe8f774c4",
@@ -710,8 +710,8 @@
    "size": 31216
   },
   "electron/db/remote.js": {
-   "sha256": "35f4b3a517048b8ec4302a21afbd3ebb7ebd4152644a7fffe726bafcb2547386",
-   "size": 10135
+   "sha256": "6644ae64719f062b5a6bcd8f0797074cf5b42ed1ab01492648ab8227b9e0e202",
+   "size": 11019
   },
   "electron/db/reports.js": {
    "sha256": "d687d7c488f4943b04c9a6d6473cbaa88644629277ed70c76d90dbc75c746b00",
@@ -810,7 +810,7 @@
    "size": 50133
   },
   "package.json": {
-   "sha256": "0e4adaacda893559bad69c90327a96cd38d6c1e99f1dee30b5bf09432f2e2368",
+   "sha256": "a02e0be22cff9eba1e63275229f361d8df6969f56e5dd5821f35d7417b95502f",
    "size": 129
   }
  }
