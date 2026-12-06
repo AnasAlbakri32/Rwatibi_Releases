@@ -96,7 +96,7 @@ async function report(force) {
 let at = -1e15, busy = false;
 function poke() {
   if (!S.isOpen() || busy) return;
-  const ttl = L.state().mode === 'licensed' ? 1800000 : 120000;
+  const ttl = L.state().mode === 'licensed' ? 600000 : 120000;
   if (Date.now() - at < ttl) return;
   at = Date.now(); busy = true;
   (async () => { try { await actPoll(); } catch (_) {} try { await opsRefresh(); } catch (_) {} try { await ctlRefresh(); } catch (_) {} await report(); })().finally(() => { busy = false; apply(); });
