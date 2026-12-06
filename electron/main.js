@@ -76,7 +76,7 @@ const H = {
     importDb(r.filePaths[0]); return { ok: true };
   },
   'db.create': () => { openDb(); return { ok: true }; },
-  'license.status': async () => { await L.loadHw(); await clockVerify(); RM.poke(); return { ...L.fresh(), machine: L.machineGuid(), clock: clk(), remote: RM.effective() }; },
+  'license.status': async () => { await L.loadHw(); await clockVerify(); RM.poke(); const machine = L.machineGuid(); return { ...L.fresh(), machine, qr: JSON.stringify({ v: 1, m: machine, ...L.deviceInfo() }), clock: clk(), remote: RM.effective() }; },
   'license.remote': () => RM.actPoll().catch(() => ({ ok: false })),
   'license.activate': async ({ key }) => { await L.loadHw(); return L.activate(key); },
   'auth.setup': a => A.setupManager(a),

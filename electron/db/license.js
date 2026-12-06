@@ -211,7 +211,13 @@ function activate(key) {
   return { ok: true, license: state() };
 }
 
+// بيانات الجهاز المعروضة في رمز QR لتحفظ في محفظة تطبيق التفعيل: الاسم والمستخدم والرقم التسلسلي والمواصفات
+function deviceInfo() {
+  const os = require('os'); let user = ''; try { user = os.userInfo().username; } catch (_) {}
+  const cpu = String((os.cpus()[0] || {}).model || '').replace(/\((R|TM)\)|\bCPU\b/g, '').replace(/\s+/g, ' ').trim();
+  return { n: os.hostname(), u: user, s: (hw || {}).board || (hw || {}).uuid || (hw || {}).disk || '', p: [cpu, Math.round(os.totalmem() / 2 ** 30) + 'GB', os.type() + ' ' + os.release()].filter(Boolean).join(' | ') };
+}
 module.exports = {
-  init(dir) { dataDir = dir; }, loadHw, state, fresh: () => { lsCache = null; return state(); }, clockCheck, clockTrust, activate, machineGuid, TERMS,
+  init(dir) { dataDir = dir; }, deviceInfo, loadHw, state, fresh: () => { lsCache = null; return state(); }, clockCheck, clockTrust, activate, machineGuid, TERMS,
   _internal: { verifyKey, metaDelete, metaWrite, SECRET, hmacHex },
 };
