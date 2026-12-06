@@ -30,7 +30,7 @@ async function check() {
   const changed = []; let total = 0;
   for (const [rel, inf] of Object.entries(man.files || {})) { if (!OK(rel)) continue; const h = local(rel); if (h !== inf.sha256) { changed.push({ path: rel, size: Number(inf.size || 0), new: h === null }); total += Number(inf.size || 0); } }
   const ver = String(man.version || '');
-  return { ok: true, current: VERSION, latest: ver, changed, total_size: total, skipped: !!(ver && ver === c.skipped), ...cfgPub(c) };
+  return { ok: true, current: VERSION, latest: ver, notes: (Array.isArray(man.notes) ? man.notes : []).slice(0, 30).map(x => String(x).slice(0, 300)), changed, total_size: total, skipped: !!(ver && ver === c.skipped), ...cfgPub(c) };
 }
 const JOB = { state: 'idle' };
 function start() {
