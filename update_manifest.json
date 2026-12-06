@@ -1,9 +1,9 @@
 {
- "version": "5.5.19",
+ "version": "5.5.20",
  "notes": [
-  "تسريع التفعيل عن بعد: يصل ملف التفعيل خلال ثوانٍ بدل الانتظار نحو خمس دقائق بسبب التخزين المؤقت لـ GitHub."
+  "إشعار المطوّر بحالة التفعيل: يُرسل البرنامج إشارة مختصرة (الحالة والنسخة والوقت) عند التفعيل أو الإطفاء ليظهر في تطبيق Dev Tools أن الجهاز فُعّل لدى الزبون."
  ],
- "generated_at": "2026-12-06T04:29:37.478Z",
+ "generated_at": "2026-12-06T04:35:12.411Z",
  "files": {
   "dist/assets/Activation-BWjbRf4k.js": {
    "sha256": "add854ee71bd990b35ae123d2aeec04e09e34434567d346602909545086ce5d6",
@@ -710,8 +710,8 @@
    "size": 31216
   },
   "electron/db/remote.js": {
-   "sha256": "e22b52b0fd9ef2341564dfe4f466a33653e9c6d6714747a158c90c7ca68dba2b",
-   "size": 8958
+   "sha256": "35f4b3a517048b8ec4302a21afbd3ebb7ebd4152644a7fffe726bafcb2547386",
+   "size": 10135
   },
   "electron/db/reports.js": {
    "sha256": "d687d7c488f4943b04c9a6d6473cbaa88644629277ed70c76d90dbc75c746b00",
@@ -754,8 +754,8 @@
    "size": 45296
   },
   "electron/main.js": {
-   "sha256": "c46271a2e4c96d66053918e916c6363f2e2d554f349f0be5b8c4730fb45b2b6a",
-   "size": 15398
+   "sha256": "82cf30824f48bac0aa7e98a40f054f99dc90085fb95e8b801a1a7bf4c0011024",
+   "size": 15438
   },
   "electron/ocr-preload.js": {
    "sha256": "cf3807fac4f92c7b4604e48a097486c460c368eadc5295bb4983a11f70cf981e",
@@ -810,7 +810,7 @@
    "size": 50133
   },
   "package.json": {
-   "sha256": "514e88f8ec23a4c9bebfb2dc6bd0160ad15079e920052738a1be328d847e899b",
+   "sha256": "2b9ddedd643e459afcdf378439b2a420aaacd000357c5ac284f89d97a6a42088",
    "size": 129
   }
  }

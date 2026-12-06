@@ -78,7 +78,7 @@ const H = {
   'db.create': () => { openDb(); return { ok: true }; },
   'license.status': async () => { await L.loadHw(); await clockVerify(); RM.poke(); const machine = L.machineGuid(); return { ...L.fresh(), machine, qr: JSON.stringify({ v: 1, m: machine, ...L.deviceInfo() }), clock: clk(), remote: RM.effective() }; },
   'license.remote': () => RM.actPoll().catch(() => ({ ok: false })),
-  'license.activate': async ({ key }) => { await L.loadHw(); return L.activate(key); },
+  'license.activate': async ({ key }) => { await L.loadHw(); const r = L.activate(key); if (r.ok) RM.report(true); return r; },
   'auth.setup': a => A.setupManager(a),
   'auth.login': async a => { const r = await A.login(a); if (r.ok) { st.user = r.user; st.token = r.token; } return r; },
   'auth.restore': ({ token }) => { const u = A.restore(token); if (u) { st.user = u; st.token = token; } return u; },

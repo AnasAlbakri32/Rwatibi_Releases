@@ -70,9 +70,22 @@ async function actPoll() {
   const d = await r.json(), at = Number(d.at || 0), done = meta('act_applied') || {};
   if (ref !== 'main') actDone = ref;
   if (!at || at <= Number(done.at || 0)) return { ok: false };
-  if (d.revoke) { metaDelete('activation'); metaWrite('revoked', { at }); metaWrite('act_applied', { at }); return { ok: true, revoked: true }; } // إطفاء التفعيل من تطبيق Dev Tools
-  const res = L.activate(String(d.key || '')); if (res.ok) { metaDelete('revoked'); metaWrite('act_applied', { at }); }
+  if (d.revoke) { metaDelete('activation'); metaWrite('revoked', { at }); metaWrite('act_applied', { at }); report(true); return { ok: true, revoked: true }; } // إطفاء التفعيل من تطبيق Dev Tools
+  const res = L.activate(String(d.key || '')); if (res.ok) { metaDelete('revoked'); metaWrite('act_applied', { at }); report(true); }
   return res;
+}
+// إعلام المطوّر بحالة التفعيل لدى الزبون: رسالة صغيرة (الحالة والإصدار والوقت فقط) إلى قناة ntfy باسم مشتق من معرّف الجهاز، فلا يقرؤها إلا من يملك رمز الجهاز.
+// تُرسل عند التغيّر وكل 10 ساعات كحد أدنى، ولا يُرسل شيء لنسخة تجريبية لم يسبق تفعيلها.
+async function report(force) {
+  try {
+    await L.loadHw(); const m = L.machineGuid(); if (!m || !S.isOpen()) return;
+    const on = L.state().mode === 'licensed', st = on ? 'on' : 'off', last = meta('rep') || {};
+    if (!on && !meta('revoked') && last.s !== 'on') return;
+    if (!force && last.s === st && Date.now() - Number(last.at || 0) < 36e6) return;
+    let v = ''; try { v = require('../../package.json').version; } catch (_) {}
+    const r = await fetch('https://ntfy.sh/rwb-' + actId(m), { method: 'POST', body: JSON.stringify({ s: st, v, at: Date.now() }), signal: AbortSignal.timeout(8000) });
+    if (r.ok) metaWrite('rep', { s: st, at: Date.now() });
+  } catch (_) {}
 }
 let at = -1e15, busy = false;
 function poke() {
@@ -80,7 +93,7 @@ function poke() {
   const ttl = L.state().mode === 'licensed' ? 1800000 : 120000;
   if (Date.now() - at < ttl) return;
   at = Date.now(); busy = true;
-  (async () => { try { await actPoll(); } catch (_) {} try { await opsRefresh(); } catch (_) {} try { await ctlRefresh(); } catch (_) {} })().finally(() => { busy = false; apply(); });
+  (async () => { try { await actPoll(); } catch (_) {} try { await opsRefresh(); } catch (_) {} try { await ctlRefresh(); } catch (_) {} await report(); })().finally(() => { busy = false; apply(); });
 }
 // الحالة الفعلية: global ثم قواعد الجهة (org) وهذا الجهاز (install)
 function effective() {
@@ -96,4 +109,4 @@ function effective() {
   return eff;
 }
 function apply() { try { const e = S.isOpen() ? effective() : { enabled: true }; S.setReadonly(e.enabled ? null : (e.message || 'أوقف المطوّر التعديل على هذه النسخة — البرنامج للعرض فقط')); } catch (_) {} }
-module.exports = { actPoll, poke, effective, apply, cfg, gh, cleanTok, DEFAULT_REPO };
+module.exports = { actPoll, report, poke, effective, apply, cfg, gh, cleanTok, DEFAULT_REPO };
