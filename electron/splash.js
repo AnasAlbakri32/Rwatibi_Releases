@@ -6,10 +6,11 @@ const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
 const SC = require('./splashcfg');
+const UP = require('./updater');
 
 const STEPS = [
   ['files', 'فحص سلامة ملفات البرنامج'], ['data', 'تهيئة مجلد البيانات'], ['db', 'فتح قاعدة البيانات وفحص سلامتها'], ['seed', 'تهيئة الدليل المحاسبي'],
-  ['hw', 'قراءة بصمة الجهاز'], ['lic', 'مطابقة رمز التفعيل مع الجهاز'], ['clock', 'فحص تاريخ الجهاز ووقته'], ['ui', 'تهيئة الواجهة'],
+  ['hw', 'قراءة بصمة الجهاز'], ['lic', 'مطابقة رمز التفعيل مع الجهاز'], ['clock', 'فحص تاريخ الجهاز ووقته'], ['upd', 'البحث عن تحديث للبرنامج'], ['ui', 'تهيئة الواجهة'],
 ];
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const TERM = { '1m': 'شهر', '3m': 'ثلاثة أشهر', '6m': 'ستة أشهر', '1y': 'سنة', lifetime: 'دائم' };
@@ -50,7 +51,7 @@ async function preview(ROOT, VERSION, cfg) {
   const { sp, shown } = makeWindow(ROOT, VERSION, cfg);
   const send = ev => { if (!sp.isDestroyed()) sp.webContents.executeJavaScript(`window.S && window.S(${JSON.stringify(ev)})`).catch(() => {}); };
   await shown; await wait(250);
-  const demo = [['files', 'ok', '199 ملفاً مطابقاً'], ['data', 'ok', '…\\data'], ['db', 'ok', 'سليمة (3.2 م.ب)'], ['seed', 'ok', '412 حساباً في الدليل'], ['hw', 'ok', 'A1B2-••••-••••-C3D4'], ['lic', 'warn', 'نسخة تجريبية — المتبقي 30 يوماً'], ['clock', 'ok', 'التاريخ والوقت سليمان'], ['ui', 'ok', 'جاهز خلال 1.2 ثانية']];
+  const demo = [['files', 'ok', '199 ملفاً مطابقاً'], ['data', 'ok', '…\\data'], ['db', 'ok', 'سليمة (3.2 م.ب)'], ['seed', 'ok', '412 حساباً في الدليل'], ['hw', 'ok', 'A1B2-••••-••••-C3D4'], ['lic', 'warn', 'نسخة تجريبية — المتبقي 30 يوماً'], ['clock', 'ok', 'التاريخ والوقت سليمان'], ['upd', 'ok', 'أنت على أحدث إصدار'], ['ui', 'ok', 'جاهز خلال 1.2 ثانية']];
   for (const [id, st, d] of demo) { send({ id, st: 'run' }); await wait(SC.DELAY[cfg.speed] + 140); if (id === 'hw') send({ fp: 'a1b2c3d4e5f6a7b8' }); send({ id, st, d }); }
   send({ done: true }); await wait(SC.HOLD[cfg.speed] + 600);
   if (!sp.isDestroyed()) sp.destroy();
@@ -109,7 +110,14 @@ async function run({ ROOT, DATA, DB_FILE, VERSION, S, L, openDb, createWindow })
   });
   await step('clock', () => {
     if (!S.isOpen()) return ['skip', '—'];
-    const c = L.clockCheck(); return c.tampered ? ['bad', 'التاريخ أقدم من آخر تشغيل'] : ['ok', 'التاريخ والوقت سليمان'];
+    const c = L.clockCheck(); return c.tampered ? ['bad', 'التاريخ مختلف عن آخر تشغيل — سيُطلب التحقق عبر الإنترنت'] : ['ok', 'التاريخ والوقت سليمان'];
+  });
+  await step('upd', async () => {
+    // بلا اتصال أو بطء: لا يمنع التشغيل (مهلة 7 ثوانٍ)
+    const r = await Promise.race([UP.check(), wait(7000).then(() => null)]).catch(() => null);
+    if (!r || !r.ok) return ['skip', 'تعذّر الفحص — لا اتصال بالإنترنت'];
+    if (r.latest && r.changed.length && !r.skipped) return ['warn', `تحديث متاح: الإصدار ${r.latest} — من «التحديث» في الإعدادات`];
+    return ['ok', 'أنت على أحدث إصدار'];
   });
   await step('ui', async () => { await mainReady; return ['ok', `جاهز خلال ${((Date.now() - t0) / 1000).toFixed(1)} ثانية`]; });
 
