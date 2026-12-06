@@ -155,7 +155,8 @@ function stateRaw() {
   if (act && act.term) {
     let rec = act; const { term: kind, org, expires } = rec;
     if (rec.machine && hw && !machineMatches(rec.machine, rec.hw))
-      return { ok: true, mode: 'trial', kind: 'trial', org: null, expires: null, mismatch: true, ...base };
+      return left > 0 && !meta('revoked') ? { ok: true, mode: 'trial', kind: 'trial', org: null, expires: null, mismatch: true, ...base }
+        : { ok: false, mode: 'trial_expired', kind: 'trial', org: null, expires: null, mismatch: true, trial_days_used: used, trial_remaining: 0 };
     try {
       if (rec.machine && (rec.machine !== machineGuid() || !rec.hw) && hwFingerprint()) { rec = { ...rec, machine: machineGuid(), hw: hwHashes() }; metaWrite('activation', rec); }
     } catch (_) {}
@@ -179,24 +180,30 @@ function state() {
 // ---------- حارس الساعة ----------
 let startWall = Date.now() / 1000, startMono = performance.now() / 1000, cg = null, cgAt = 0;
 function cgRead() { if (!cg || Date.now() - cgAt > 60000) { cg = meta('clock_guard') || {}; cgAt = Date.now(); } return { ...cg }; }
-function cgWrite(last_seen, tampered, detected_at) {
-  const rec = { last_seen, tampered: !!tampered }; if (detected_at != null) rec.detected_at = detected_at;
+// fwd: تقديم مشبوه للساعة — لا يزول إلا بالتحقق من الوقت عبر الإنترنت (clockTrust)
+const FWD_GAP = 31 * 86400;
+function cgWrite(last_seen, tampered, detected_at, fwd) {
+  const rec = { last_seen, tampered: !!tampered }; if (detected_at != null) rec.detected_at = detected_at; if (fwd) rec.fwd = true;
   metaWrite('clock_guard', rec); cg = rec; cgAt = Date.now();
 }
 function clockCheck() {
   const now = Date.now() / 1000, p = cgRead(), last = p.last_seen;
   if (last == null) { cgWrite(now, false); return { tampered: false, last_seen: now }; }
   if (p.tampered) {
-    if (now >= last - CLOCK_TOL) { startWall = now; startMono = performance.now() / 1000; cgWrite(now, false); return { tampered: false, last_seen: now }; }
+    if (!p.fwd && now >= last - CLOCK_TOL) { startWall = now; startMono = performance.now() / 1000; cgWrite(now, false); return { tampered: false, last_seen: now }; }
     return { tampered: true, last_seen: last };
   }
   if (now < last - CLOCK_TOL) { cgWrite(last, true, now); return { tampered: true, last_seen: last }; }
-  if (Math.abs(now - (startWall + (performance.now() / 1000 - startMono))) > CLOCK_TOL) { cgWrite(last, true, now); return { tampered: true, last_seen: last }; }
+  if (now - last > FWD_GAP) { cgWrite(last, true, now, true); return { tampered: true, last_seen: last }; }   // قفزة كبيرة للأمام منذ آخر تشغيل
+  const drift = now - (startWall + (performance.now() / 1000 - startMono));
+  if (Math.abs(drift) > CLOCK_TOL) { cgWrite(last, true, now, drift > 0); return { tampered: true, last_seen: last }; }
   const nl = Math.max(last, now);
   if (nl - last >= 60) cgWrite(nl, false);
   return { tampered: false, last_seen: nl };
 }
 
+// بعد تطابق وقت الجهاز مع الوقت الحقيقي (nettime): يُعتمد الوقت الحالي ويُلغى أي إنذار سابق للساعة
+function clockTrust() { startWall = Date.now() / 1000; startMono = performance.now() / 1000; cgWrite(startWall, false); }
 function activate(key) {
   const r = verifyKey(key);
   if (r.error) return { ok: false, error: r.error };
@@ -205,6 +212,6 @@ function activate(key) {
 }
 
 module.exports = {
-  init(dir) { dataDir = dir; }, loadHw, state, fresh: () => { lsCache = null; return state(); }, clockCheck, activate, machineGuid, TERMS,
+  init(dir) { dataDir = dir; }, loadHw, state, fresh: () => { lsCache = null; return state(); }, clockCheck, clockTrust, activate, machineGuid, TERMS,
   _internal: { verifyKey, metaDelete, metaWrite, SECRET, hmacHex },
 };

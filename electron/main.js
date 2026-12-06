@@ -5,6 +5,11 @@ const fs = require('fs');
 const { DatabaseSync } = require('node:sqlite');
 const S = require('./db/store');
 const L = require('./db/license');
+const NT = require('./db/nettime');
+// الساعة: أولاً التحقق عبر الإنترنت (غير متصل/وقت مختلف)، ثم حارس الساعة المحلي أثناء التشغيل
+// الإنترنت مطلوب فقط عند الاشتباه بالتلاعب: يُقارَن وقت الجهاز بالوقت الحقيقي، فإن تطابق يُلغى الإنذار ويعمل البرنامج
+const clk = () => { const c = L.clockCheck(); if (!c.tampered) return c; const n = NT.status(); return { ...c, reason: n.online ? (n.ok ? '' : 'mismatch') : 'offline', real: n.real, local: Date.now() }; };
+async function clockVerify() { if (S.isOpen() && L.clockCheck().tampered) { const n = await NT.ensure(true); if (n.ok) L.clockTrust(); } }
 const A = require('./db/auth');
 const D = require('./db/domain');
 const OCR = require('./ocr');
@@ -61,7 +66,8 @@ const H = {
   'app.boot': async () => {
     const hasDb = S.isOpen();
     if (hasDb) await L.loadHw();
-    return { version: VERSION, hasDb, users: hasDb ? S.count('users') : 0, clock: hasDb ? L.clockCheck() : null };
+    if (hasDb) await clockVerify();
+    return { version: VERSION, hasDb, users: hasDb ? S.count('users') : 0, clock: hasDb ? clk() : null };
   },
   'app.quit': () => { app.quit(); },
   'db.import': async () => {
@@ -70,7 +76,7 @@ const H = {
     importDb(r.filePaths[0]); return { ok: true };
   },
   'db.create': () => { openDb(); return { ok: true }; },
-  'license.status': async () => { await L.loadHw(); RM.poke(); return { ...L.fresh(), machine: L.machineGuid(), clock: L.clockCheck(), remote: RM.effective() }; },
+  'license.status': async () => { await L.loadHw(); await clockVerify(); RM.poke(); return { ...L.fresh(), machine: L.machineGuid(), clock: clk(), remote: RM.effective() }; },
   'license.activate': async ({ key }) => { await L.loadHw(); return L.activate(key); },
   'auth.setup': a => A.setupManager(a),
   'auth.login': async a => { const r = await A.login(a); if (r.ok) { st.user = r.user; st.token = r.token; } return r; },
@@ -156,7 +162,7 @@ ipcMain.handle('rpc', async (_e, method, args) => {
     const fn = H[method];
     if (!fn) throw new Error('unknown');
     if (!open.has(method) && method !== 'auth.logout' && !S.isOpen()) return { __err: 'no_db' };
-    if (S.isOpen() && !clockOpen.has(method) && L.clockCheck().tampered) return { __err: 'clock_tampered' };
+    if (S.isOpen() && !clockOpen.has(method) && clk().tampered) return { __err: 'clock_tampered' };
     if (!open.has(method) && !st.user && S.count('users') > 0) return { __err: 'unauthorized' };
     if (needLicense(method) && !L.state().ok) return { __err: 'license_required' };
     if (S.isOpen()) RM.poke();   // أوامر المطوّر عن بعد: فحص عند الاستعمال فقط
