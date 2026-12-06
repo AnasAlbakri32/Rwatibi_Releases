@@ -1,9 +1,9 @@
 {
- "version": "5.5.9",
+ "version": "5.5.10",
  "notes": [
-  "أيقونة وشعار جديدان: بطاقة راتب موظف مع عملة."
+  "أيقونة وشعار جديدان: عملة ورقية مع ثلاثة موظفين (دائمون وعقود وأجراء يوميون)."
  ],
- "generated_at": "2026-12-06T02:38:09.770Z",
+ "generated_at": "2026-12-06T02:39:59.778Z",
  "files": {
   "dist/assets/Activation-BZjrw0b2.js": {
    "sha256": "5f459b58faa578ae745dd97834e896455c59574e6ed0f04baaf1a209ee4a663d",
@@ -434,8 +434,8 @@
    "size": 29824
   },
   "dist/icon.ico": {
-   "sha256": "3a72a82bfd963c3481333b275fc0dbaf8b1f261e95a8061580f1fdc1f9812926",
-   "size": 61577
+   "sha256": "ebda94d8a4b6c564b0a1fad2d8bec4715c5734b5f10e2fd5469b9e8ff83181ab",
+   "size": 81042
   },
   "dist/index.html": {
    "sha256": "1875f42cda9f1f9eb0a3114a427437682cbb900d6e9c4ddc282f778909b1c79c",
@@ -450,12 +450,12 @@
    "size": 1552
   },
   "dist/legacy/img/icon.ico": {
-   "sha256": "3a72a82bfd963c3481333b275fc0dbaf8b1f261e95a8061580f1fdc1f9812926",
-   "size": 61577
+   "sha256": "ebda94d8a4b6c564b0a1fad2d8bec4715c5734b5f10e2fd5469b9e8ff83181ab",
+   "size": 81042
   },
   "dist/legacy/img/logo.png": {
-   "sha256": "46cf52410cef5fc1e1541e7b2c36fd0d0aab5b4380fe685a119a89830c662e1f",
-   "size": 84815
+   "sha256": "44eee908f37cc2c4ff2bbd1faaf74203916c0b96ea5a17651ff746938c5dd98d",
+   "size": 109975
   },
   "dist/legacy/js/burn.js": {
    "sha256": "66409c18e3e41b9af6e112c14f95f62e5f57a571e78adc35128fbc3dc261ef23",
@@ -566,8 +566,8 @@
    "size": 723
   },
   "dist/logo.png": {
-   "sha256": "46cf52410cef5fc1e1541e7b2c36fd0d0aab5b4380fe685a119a89830c662e1f",
-   "size": 84815
+   "sha256": "44eee908f37cc2c4ff2bbd1faaf74203916c0b96ea5a17651ff746938c5dd98d",
+   "size": 109975
   },
   "dist/ocr/host.js": {
    "sha256": "522204d3b0e981f6369caad2ef60f47e2c4a272dcfc16f1027978ad019377866",
@@ -810,8 +810,8 @@
    "size": 50133
   },
   "package.json": {
-   "sha256": "93993c0e1a1fb04b4ab7c0b3a4dc4186f68cf998605720e2ab1bc81046f7d077",
-   "size": 128
+   "sha256": "d551db0197136bc9b7dc9ca73f95cb6c06d411eeb33c4ebb6ffc05cb0dd8faa4",
+   "size": 129
   }
  }
 }
