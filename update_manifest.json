@@ -1,9 +1,9 @@
 {
- "version": "5.5.8",
+ "version": "5.5.9",
  "notes": [
-  "أيقونة وشعار جديدان للبرنامج بألوان مشرقة."
+  "أيقونة وشعار جديدان: بطاقة راتب موظف مع عملة."
  ],
- "generated_at": "2026-12-06T02:35:44.452Z",
+ "generated_at": "2026-12-06T02:38:09.770Z",
  "files": {
   "dist/assets/Activation-BZjrw0b2.js": {
    "sha256": "5f459b58faa578ae745dd97834e896455c59574e6ed0f04baaf1a209ee4a663d",
@@ -434,8 +434,8 @@
    "size": 29824
   },
   "dist/icon.ico": {
-   "sha256": "9251b865293a64c4813e7f5e5b024b2a77cc16aa55ff7a860019d3037688aac6",
-   "size": 53156
+   "sha256": "3a72a82bfd963c3481333b275fc0dbaf8b1f261e95a8061580f1fdc1f9812926",
+   "size": 61577
   },
   "dist/index.html": {
    "sha256": "1875f42cda9f1f9eb0a3114a427437682cbb900d6e9c4ddc282f778909b1c79c",
@@ -450,12 +450,12 @@
    "size": 1552
   },
   "dist/legacy/img/icon.ico": {
-   "sha256": "9251b865293a64c4813e7f5e5b024b2a77cc16aa55ff7a860019d3037688aac6",
-   "size": 53156
+   "sha256": "3a72a82bfd963c3481333b275fc0dbaf8b1f261e95a8061580f1fdc1f9812926",
+   "size": 61577
   },
   "dist/legacy/img/logo.png": {
-   "sha256": "6d66b94c120eb8d1a7fdc72c6800c70dbfb4c7379b7f56861af49765da95d6c8",
-   "size": 95131
+   "sha256": "46cf52410cef5fc1e1541e7b2c36fd0d0aab5b4380fe685a119a89830c662e1f",
+   "size": 84815
   },
   "dist/legacy/js/burn.js": {
    "sha256": "66409c18e3e41b9af6e112c14f95f62e5f57a571e78adc35128fbc3dc261ef23",
@@ -566,8 +566,8 @@
    "size": 723
   },
   "dist/logo.png": {
-   "sha256": "6d66b94c120eb8d1a7fdc72c6800c70dbfb4c7379b7f56861af49765da95d6c8",
-   "size": 95131
+   "sha256": "46cf52410cef5fc1e1541e7b2c36fd0d0aab5b4380fe685a119a89830c662e1f",
+   "size": 84815
   },
   "dist/ocr/host.js": {
    "sha256": "522204d3b0e981f6369caad2ef60f47e2c4a272dcfc16f1027978ad019377866",
@@ -810,7 +810,7 @@
    "size": 50133
   },
   "package.json": {
-   "sha256": "df61204c1320b7f569eb91453226cca6977686084a58b5cbd8ce63d9e9be7650",
+   "sha256": "93993c0e1a1fb04b4ab7c0b3a4dc4186f68cf998605720e2ab1bc81046f7d077",
    "size": 128
   }
  }
