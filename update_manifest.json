@@ -1,10 +1,9 @@
 {
- "version": "5.5.7",
+ "version": "5.5.8",
  "notes": [
-  "شاشة البداية تبحث الآن عن تحديث جديد أثناء تهيئة البرنامج وتعرض النتيجة في خطوة مستقلة.",
-  "عند عدم وجود اتصال لا يتأخر التشغيل (مهلة 7 ثوانٍ)."
+  "أيقونة وشعار جديدان للبرنامج بألوان مشرقة."
  ],
- "generated_at": "2026-12-06T02:09:15.688Z",
+ "generated_at": "2026-12-06T02:35:44.452Z",
  "files": {
   "dist/assets/Activation-BZjrw0b2.js": {
    "sha256": "5f459b58faa578ae745dd97834e896455c59574e6ed0f04baaf1a209ee4a663d",
@@ -435,8 +434,8 @@
    "size": 29824
   },
   "dist/icon.ico": {
-   "sha256": "94772d21097f9672ca262d0c962e5659fb50a42a43e1200c0b240d6e593de68e",
-   "size": 76813
+   "sha256": "9251b865293a64c4813e7f5e5b024b2a77cc16aa55ff7a860019d3037688aac6",
+   "size": 53156
   },
   "dist/index.html": {
    "sha256": "1875f42cda9f1f9eb0a3114a427437682cbb900d6e9c4ddc282f778909b1c79c",
@@ -451,12 +450,12 @@
    "size": 1552
   },
   "dist/legacy/img/icon.ico": {
-   "sha256": "94772d21097f9672ca262d0c962e5659fb50a42a43e1200c0b240d6e593de68e",
-   "size": 76813
+   "sha256": "9251b865293a64c4813e7f5e5b024b2a77cc16aa55ff7a860019d3037688aac6",
+   "size": 53156
   },
   "dist/legacy/img/logo.png": {
-   "sha256": "b42112ea082e096bb76476e914d93243ac64e3abfaa818b801f7046966eb3847",
-   "size": 138134
+   "sha256": "6d66b94c120eb8d1a7fdc72c6800c70dbfb4c7379b7f56861af49765da95d6c8",
+   "size": 95131
   },
   "dist/legacy/js/burn.js": {
    "sha256": "66409c18e3e41b9af6e112c14f95f62e5f57a571e78adc35128fbc3dc261ef23",
@@ -567,8 +566,8 @@
    "size": 723
   },
   "dist/logo.png": {
-   "sha256": "b42112ea082e096bb76476e914d93243ac64e3abfaa818b801f7046966eb3847",
-   "size": 138134
+   "sha256": "6d66b94c120eb8d1a7fdc72c6800c70dbfb4c7379b7f56861af49765da95d6c8",
+   "size": 95131
   },
   "dist/ocr/host.js": {
    "sha256": "522204d3b0e981f6369caad2ef60f47e2c4a272dcfc16f1027978ad019377866",
@@ -811,7 +810,7 @@
    "size": 50133
   },
   "package.json": {
-   "sha256": "683f7059d222c1f2ec2676f72e42088928a3f70c1420722db7949c9df84cb08c",
+   "sha256": "df61204c1320b7f569eb91453226cca6977686084a58b5cbd8ce63d9e9be7650",
    "size": 128
   }
  }
