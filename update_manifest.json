@@ -1,9 +1,9 @@
 {
- "version": "5.5.18",
+ "version": "5.5.19",
  "notes": [
-  "رمز QR في صفحة التفعيل يحمل الآن اسم الجهاز واسم المستخدم والرقم التسلسلي والمواصفات إضافة إلى رمز الجهاز، ليحفظها تطبيق التفعيل في محفظته."
+  "تسريع التفعيل عن بعد: يصل ملف التفعيل خلال ثوانٍ بدل الانتظار نحو خمس دقائق بسبب التخزين المؤقت لـ GitHub."
  ],
- "generated_at": "2026-12-06T04:14:25.588Z",
+ "generated_at": "2026-12-06T04:29:37.478Z",
  "files": {
   "dist/assets/Activation-BWjbRf4k.js": {
    "sha256": "add854ee71bd990b35ae123d2aeec04e09e34434567d346602909545086ce5d6",
@@ -710,8 +710,8 @@
    "size": 31216
   },
   "electron/db/remote.js": {
-   "sha256": "be0739c53d2ed8b11a32e5cbd6954399abf684b3be4c8a5d86dc598fbd1c087c",
-   "size": 7676
+   "sha256": "e22b52b0fd9ef2341564dfe4f466a33653e9c6d6714747a158c90c7ca68dba2b",
+   "size": 8958
   },
   "electron/db/reports.js": {
    "sha256": "d687d7c488f4943b04c9a6d6473cbaa88644629277ed70c76d90dbc75c746b00",
@@ -810,7 +810,7 @@
    "size": 50133
   },
   "package.json": {
-   "sha256": "8d1726b46f6a73b8a1376c235ed19e9fdd8dba185d04dd0b097eaeeeb5e06579",
+   "sha256": "514e88f8ec23a4c9bebfb2dc6bd0160ad15079e920052738a1be328d847e899b",
    "size": 129
   }
  }

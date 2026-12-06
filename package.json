@@ -1,7 +1,7 @@
 {
   "name": "rawatbi",
   "productName": "رواتبي",
-  "version": "5.5.18",
+  "version": "5.5.19",
   "private": true,
   "main": "electron/main.js"
 }

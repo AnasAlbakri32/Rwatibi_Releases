@@ -52,11 +52,23 @@ async function ctlRefresh() {
 // المعرّف = أول 32 خانة من sha256 لرمز الجهاز (أحرف كبيرة وأرقام فقط). المفتاح موقّع ومربوط بالجهاز فلا ينفع غيره، ويُهمل ما لا يزيد at عمّا طُبّق سابقاً.
 const ACT_REPO = 'AnasAlbakri32/Rwatibi_Releases';
 const actId = m => crypto.createHash('sha256').update(String(m).toUpperCase().replace(/[^A-Z0-9]/g, '')).digest('hex').slice(0, 32);
+// raw.githubusercontent يُبقي الملف (والغائب أيضاً) نحو 5 دقائق مهما تغيّر الاستعلام، فنقرأ رمز آخر إيداع أولاً (طلب شرطي ETag لا يُحسب في حد الاستعمال)
+// ثم الملف من مسار ذلك الإيداع فيصل خلال لحظات. إن تعذّر رمز الإيداع نرجع إلى مسار main القديم.
+let actSha = '', actEtag = '', actDone = '';
+async function headSha() {
+  const r = await fetch(`https://api.github.com/repos/${ACT_REPO}/commits/main`, { headers: { Accept: 'application/vnd.github.sha', 'User-Agent': 'Rawatibi', ...(actEtag ? { 'If-None-Match': actEtag } : {}) }, cache: 'no-store', signal: AbortSignal.timeout(8000) });
+  if (r.status === 304) return actSha;
+  if (!r.ok) throw new Error('api_' + r.status);
+  actEtag = r.headers.get('etag') || ''; return (actSha = (await r.text()).trim());
+}
 async function actPoll() {
   await L.loadHw(); const m = L.machineGuid(); if (!m || !S.isOpen()) return { ok: false };
-  const r = await fetch(`https://raw.githubusercontent.com/${ACT_REPO}/main/act/${actId(m)}.json?t=${Date.now()}`, { cache: 'no-store', signal: AbortSignal.timeout(8000) });
-  if (!r.ok) return { ok: false };
+  let ref = 'main'; try { const h = await headSha(); if (/^[0-9a-f]{40,64}$/.test(h)) ref = h; } catch (_) {}
+  if (ref !== 'main' && ref === actDone) return { ok: false };   // لا إيداع جديد منذ آخر فحص
+  const r = await fetch(`https://raw.githubusercontent.com/${ACT_REPO}/${ref}/act/${actId(m)}.json` + (ref === 'main' ? `?t=${Date.now()}` : ''), { cache: 'no-store', signal: AbortSignal.timeout(8000) });
+  if (!r.ok) { if (r.status === 404 && ref !== 'main') actDone = ref; return { ok: false }; }
   const d = await r.json(), at = Number(d.at || 0), done = meta('act_applied') || {};
+  if (ref !== 'main') actDone = ref;
   if (!at || at <= Number(done.at || 0)) return { ok: false };
   if (d.revoke) { metaDelete('activation'); metaWrite('revoked', { at }); metaWrite('act_applied', { at }); return { ok: true, revoked: true }; } // إطفاء التفعيل من تطبيق Dev Tools
   const res = L.activate(String(d.key || '')); if (res.ok) { metaDelete('revoked'); metaWrite('act_applied', { at }); }
