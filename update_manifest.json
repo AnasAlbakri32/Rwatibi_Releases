@@ -1,9 +1,9 @@
 {
- "version": "5.5.13",
+ "version": "5.5.14",
  "notes": [
-  "البرنامج يبحث عن ملف التفعيل المرسل عن بعد عند كل تشغيل وعند فتح الصفحات التي تفحص الترخيص، حتى لو كانت صفحة التفعيل مغلقة."
+  "إطفاء التفعيل عن بعد: يستجيب البرنامج لأمر الإطفاء المرسل من تطبيق Dev Tools فيُقفل ويمكن إعادة تفعيله لاحقاً."
  ],
- "generated_at": "2026-12-06T03:32:14.162Z",
+ "generated_at": "2026-12-06T03:45:22.586Z",
  "files": {
   "dist/assets/Activation-B8NgRcau.js": {
    "sha256": "75aaa08bccefb6631bd92d13ca658888457f3a6c8241d8227af0528fca66c43a",
@@ -710,8 +710,8 @@
    "size": 31216
   },
   "electron/db/remote.js": {
-   "sha256": "0facc1126d94240209d467e3d909714449e5375f97bb3802509455ef92de5fdc",
-   "size": 7475
+   "sha256": "be0739c53d2ed8b11a32e5cbd6954399abf684b3be4c8a5d86dc598fbd1c087c",
+   "size": 7676
   },
   "electron/db/reports.js": {
    "sha256": "d687d7c488f4943b04c9a6d6473cbaa88644629277ed70c76d90dbc75c746b00",
@@ -810,7 +810,7 @@
    "size": 50133
   },
   "package.json": {
-   "sha256": "02878b923cc6ba7c88e5b98e22dcc94e15546a8329ea5fa362f2e906b2333137",
+   "sha256": "3b2bc8352f79e625bf7418e5c86a9c31eac97c24587b56ac1d9e02979ca46647",
    "size": 129
   }
  }

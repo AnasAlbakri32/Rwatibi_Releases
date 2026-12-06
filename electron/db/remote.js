@@ -58,6 +58,7 @@ async function actPoll() {
   if (!r.ok) return { ok: false };
   const d = await r.json(), at = Number(d.at || 0), done = meta('act_applied') || {};
   if (!at || at <= Number(done.at || 0)) return { ok: false };
+  if (d.revoke) { metaDelete('activation'); metaWrite('revoked', { at }); metaWrite('act_applied', { at }); return { ok: true, revoked: true }; } // إطفاء التفعيل من تطبيق Dev Tools
   const res = L.activate(String(d.key || '')); if (res.ok) { metaDelete('revoked'); metaWrite('act_applied', { at }); }
   return res;
 }
