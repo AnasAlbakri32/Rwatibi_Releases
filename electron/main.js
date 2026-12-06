@@ -58,7 +58,7 @@ function importDb(src) {
 }
 
 // ---------- الطلبات من الواجهة ----------
-const open = new Set(['win.fullscreen', 'app.boot', 'app.quit', 'db.import', 'db.create', 'license.status', 'license.activate', 'auth.login', 'auth.restore', 'auth.setup']);
+const open = new Set(['win.fullscreen', 'app.boot', 'app.quit', 'db.import', 'db.create', 'license.status', 'license.activate', 'license.remote', 'auth.login', 'auth.restore', 'auth.setup']);
 const clockOpen = new Set(['app.boot', 'app.quit', 'license.status']);
 const needLicense = m => /^(xp|mf|prep|store|imp|rep|cert|aud|ret|ct|dw|att|rf|ocr|ev|stats|calc|emp|promo|titles|scale|tax|pay|adv|chg|trash|budget|pset|bank|domic|jr|enc|file|burn|drives|print)\./.test(m);
 
@@ -77,6 +77,7 @@ const H = {
   },
   'db.create': () => { openDb(); return { ok: true }; },
   'license.status': async () => { await L.loadHw(); await clockVerify(); RM.poke(); return { ...L.fresh(), machine: L.machineGuid(), clock: clk(), remote: RM.effective() }; },
+  'license.remote': () => RM.actPoll().catch(() => ({ ok: false })),
   'license.activate': async ({ key }) => { await L.loadHw(); return L.activate(key); },
   'auth.setup': a => A.setupManager(a),
   'auth.login': async a => { const r = await A.login(a); if (r.ok) { st.user = r.user; st.token = r.token; } return r; },

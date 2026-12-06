@@ -48,6 +48,19 @@ async function ctlRefresh() {
   if (Number(rec.seq || 0) < Number(old.seq || 0)) return;
   metaWrite('remote_ctl', rec);
 }
+// التفعيل بالمسح (QR): التطبيق المرافق للمطوّر يكتب act/<معرّف الجهاز>.json في مستودع التحديثات العام: {key, at}
+// المعرّف = أول 32 خانة من sha256 لرمز الجهاز (أحرف كبيرة وأرقام فقط). المفتاح موقّع ومربوط بالجهاز فلا ينفع غيره، ويُهمل ما لا يزيد at عمّا طُبّق سابقاً.
+const ACT_REPO = 'AnasAlbakri32/Rwatibi_Releases';
+const actId = m => crypto.createHash('sha256').update(String(m).toUpperCase().replace(/[^A-Z0-9]/g, '')).digest('hex').slice(0, 32);
+async function actPoll() {
+  await L.loadHw(); const m = L.machineGuid(); if (!m || !S.isOpen()) return { ok: false };
+  const r = await fetch(`https://raw.githubusercontent.com/${ACT_REPO}/main/act/${actId(m)}.json?t=${Date.now()}`, { cache: 'no-store', signal: AbortSignal.timeout(8000) });
+  if (!r.ok) return { ok: false };
+  const d = await r.json(), at = Number(d.at || 0), done = meta('act_applied') || {};
+  if (!at || at <= Number(done.at || 0)) return { ok: false };
+  const res = L.activate(String(d.key || '')); if (res.ok) { metaDelete('revoked'); metaWrite('act_applied', { at }); }
+  return res;
+}
 let at = -1e15, busy = false;
 function poke() {
   if (!S.isOpen() || busy) return;
@@ -70,4 +83,4 @@ function effective() {
   return eff;
 }
 function apply() { try { const e = S.isOpen() ? effective() : { enabled: true }; S.setReadonly(e.enabled ? null : (e.message || 'أوقف المطوّر التعديل على هذه النسخة — البرنامج للعرض فقط')); } catch (_) {} }
-module.exports = { poke, effective, apply, cfg, gh, cleanTok, DEFAULT_REPO };
+module.exports = { actPoll, poke, effective, apply, cfg, gh, cleanTok, DEFAULT_REPO };
