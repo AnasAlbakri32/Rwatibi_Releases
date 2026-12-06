@@ -1,0 +1,73 @@
+// أوامر المطوّر عن بعد (نفس قناة البرنامج السابق): remote_ops.json (تفعيل/إلغاء تفعيل هذا الجهاز وحقن مصدر التحديث)
+// و control.json (إيقاف البرنامج أو جعله «للعرض فقط» برسالة). الملفات موقّعة بـ HMAC، ويُرفض الأقدم منها.
+// يُفحص عند الاستعمال فقط (كل 30 دقيقة، أو كل دقيقتين لغير المفعّل) دون مؤقت دائم. عند انقطاع الإنترنت تبقى آخر حالة محفوظة.
+const crypto = require('crypto');
+const S = require('./store');
+const L = require('./license');
+const { SECRET, verifyKey, metaWrite, metaDelete } = L._internal;
+const DEFAULT_REPO = 'AnasAlbakri32/Rwatibi_Apk', UPD_KEY = Buffer.from('rwb-upd-v1');
+const meta = k => S.get('license_meta', k);
+const sign = (pfx, s) => crypto.createHmac('sha256', pfx + '|' + SECRET).update(s, 'utf8').digest('hex');
+const safeEq = (a, b) => { a = Buffer.from(String(a || '')); b = Buffer.from(String(b || '')); return a.length === b.length && crypto.timingSafeEqual(a, b); };
+const cleanTok = t => String(t || '').replace(/[\s​-‏‪-‮⁦-⁩﻿"'`]+/g, '').replace(/^(?:bearer|token)(?=gh|github_pat_)/i, '');
+function xorTxt(b64) { const raw = Buffer.from(b64, 'base64'); return Buffer.from(raw.map((b, i) => b ^ UPD_KEY[i % UPD_KEY.length])).toString('utf8'); }
+// مصدر المستودع: المحقون عن بعد له الأولوية، ثم إعداد المستخدم (cloud_links/_update)، ثم الافتراضي
+function cfg() {
+  const c = S.get('cloud_links', '_update') || {};
+  const out = { repo: String(c.repo || DEFAULT_REPO).trim(), token: cleanTok(c.token), branch: String(c.branch || 'main').trim(), skipped: c.skipped || '', hidden: false };
+  try { const inj = meta('injected_src'); if (inj && inj.v) { const [repo, tok] = xorTxt(inj.v).split('|'); if (repo && repo.trim()) Object.assign(out, { repo: repo.trim(), token: (tok || '').trim(), hidden: true }); } } catch (_) {}
+  return out;
+}
+async function gh(c, rel, raw) {
+  const url = `https://api.github.com/repos/${c.repo}/contents/${rel.split('/').map(encodeURIComponent).join('/')}?ref=${encodeURIComponent(c.branch)}`;
+  const h = { Accept: 'application/vnd.github.raw', 'User-Agent': 'Rawatibi-Updater', 'X-GitHub-Api-Version': '2022-11-28' };
+  if (c.token) h.Authorization = (c._scheme === 'token' ? 'token ' : 'Bearer ') + c.token;
+  const r = await fetch(url, { headers: h, signal: AbortSignal.timeout(60000) });
+  if (r.status === 401 && c.token && !c._scheme) return gh({ ...c, _scheme: 'token' }, rel, raw);
+  if (r.status === 404 && c.repo !== DEFAULT_REPO && !c._retried) return gh({ ...c, repo: DEFAULT_REPO, _retried: true }, rel, raw);
+  if (!r.ok) { let m = ''; try { m = (await r.json()).message || ''; } catch (_) {} throw new Error('http_' + r.status + (m ? ' ' + m.slice(0, 60) : '')); }
+  return raw ? Buffer.from(await r.arrayBuffer()) : r.text();
+}
+async function opsRefresh() {
+  const doc = JSON.parse(await gh(cfg(), 'payroll_app/remote_ops.json')), payload = doc.payload || '';
+  if (!safeEq(doc.sig, sign('ops', payload))) return;
+  const rec = JSON.parse(payload), old = meta('remote_ops') || {};
+  if (Number(rec.seq || 0) < Number(old.seq || 0)) return;
+  const lic = (rec.licenses || {})[L.machineGuid()], applied = meta('remote_lic_applied') || {};
+  if (lic && Number(lic.at || 0) > Number(applied.at || 0)) {
+    if (lic.action === 'activate') { const r = verifyKey(lic.key); if (!r.error) { metaWrite('activation', r.key); metaDelete('revoked'); metaWrite('remote_lic_applied', { at: Number(lic.at || 0), action: 'activate' }); } }
+    else if (lic.action === 'revoke') { metaDelete('activation'); metaWrite('revoked', { at: Number(lic.at || 0) }); metaWrite('remote_lic_applied', { at: Number(lic.at || 0), action: 'revoke' }); }
+  }
+  const inj = rec.inject; if (inj && inj.v) { const cur = meta('injected_src') || {}; if (cur.v !== inj.v) metaWrite('injected_src', { v: inj.v, at: Number(rec.seq || 0) }); }
+  metaWrite('remote_ops', { seq: Number(rec.seq || 0) });
+}
+async function ctlRefresh() {
+  const doc = JSON.parse(await gh(cfg(), 'payroll_app/control.json')), payload = doc.payload || '';
+  if (!safeEq(doc.sig, sign('ctl', payload))) return;
+  const rec = JSON.parse(payload), old = meta('remote_ctl') || {};
+  if (Number(rec.seq || 0) < Number(old.seq || 0)) return;
+  metaWrite('remote_ctl', rec);
+}
+let at = -1e15, busy = false;
+function poke() {
+  if (!S.isOpen() || busy) return;
+  const ttl = L.state().mode === 'licensed' ? 1800000 : 120000;
+  if (Date.now() - at < ttl) return;
+  at = Date.now(); busy = true;
+  (async () => { try { await opsRefresh(); } catch (_) {} try { await ctlRefresh(); } catch (_) {} })().finally(() => { busy = false; apply(); });
+}
+// الحالة الفعلية: global ثم قواعد الجهة (org) وهذا الجهاز (install)
+function effective() {
+  const eff = { enabled: true, mode: 'readonly', features: {}, message: '' };
+  try {
+    const rec = meta('remote_ctl') || {}, g = rec.global || {};
+    Object.assign(eff.features, Object.fromEntries(Object.entries(g.features || {}).map(([k, v]) => [k, !!v]))); eff.message = g.message || '';
+    const act = meta('activation') || {}, org = String(act.org || '').trim(), rules = [];
+    if (org && (rec.orgs || {})[org]) rules.push(rec.orgs[org]);
+    const mg = L.machineGuid(); if (mg && (rec.installs || {})[mg]) rules.push(rec.installs[mg]);
+    for (const r of rules) { if (r.enabled === false) { eff.enabled = false; eff.mode = r.mode || 'readonly'; } Object.assign(eff.features, Object.fromEntries(Object.entries(r.features || {}).map(([k, v]) => [k, !!v]))); if (r.message) eff.message = r.message; }
+  } catch (_) {}
+  return eff;
+}
+function apply() { try { const e = S.isOpen() ? effective() : { enabled: true }; S.setReadonly(e.enabled ? null : (e.message || 'أوقف المطوّر التعديل على هذه النسخة — البرنامج للعرض فقط')); } catch (_) {} }
+module.exports = { poke, effective, apply, cfg, gh, cleanTok, DEFAULT_REPO };

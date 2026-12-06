@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; img-src 'self' file: data:; style-src 'self' 'unsafe-inline' file:; script-src 'self' 'unsafe-inline'; font-src file:">
+<title>رواتبي</title>
+<style>
+@font-face{font-family:Plex;src:url(fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2) format('woff2');font-weight:400}
+@font-face{font-family:Plex;src:url(fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2) format('woff2');font-weight:500}
+@font-face{font-family:Cairo;src:url(fonts/cairo-arabic-700-normal.woff2) format('woff2');font-weight:700}
+:root{--ink:#17130F;--ink2:#241D17;--cream:#F6F1E7;--mut:#A99D8C;--dim:#5E5447;--pri:#D97757;--pri2:#F0A27F;--ok:#8FC79A;--warn:#F2B35B;--bad:#EF6F64;--line:color-mix(in srgb,var(--cream) 6%,transparent);--rad:22px;--ffh:Cairo,Plex,sans-serif;--ffb:Plex,'Segoe UI',Tahoma,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:transparent;overflow:hidden;-webkit-user-select:none;user-select:none;font-family:var(--ffb);color:var(--cream)}
+.card{position:absolute;inset:10px;border-radius:var(--rad);overflow:hidden;-webkit-app-region:drag;
+  background:radial-gradient(120% 90% at 18% 30%,var(--glow) 0%,transparent 55%),radial-gradient(90% 80% at 100% 100%,color-mix(in srgb,var(--glow) 70%,var(--ink)) 0%,transparent 60%),linear-gradient(160deg,var(--ink2),var(--ink));
+  box-shadow:0 18px 50px rgba(0,0,0,.45),inset 0 0 0 1px color-mix(in srgb,var(--cream) 10%,transparent);opacity:0;transform:translateY(8px) scale(.985);animation:in .55s cubic-bezier(.2,.8,.2,1) .05s forwards}
+@keyframes in{to{opacity:1;transform:none}}
+.card.out{animation:out .45s ease forwards}
+@keyframes out{to{opacity:0;transform:scale(1.015)}}
+/* ورق دفتر الأستاذ: سطور أفقية وهامش */
+.card::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(to bottom,transparent 0 27px,var(--line) 27px 28px);mask-image:linear-gradient(to left,#000 0%,#000 55%,transparent 100%);pointer-events:none}
+.card::after{content:"";position:absolute;top:0;bottom:0;right:56px;width:1px;background:linear-gradient(transparent,rgba(217,119,87,.35) 20%,rgba(217,119,87,.35) 80%,transparent);pointer-events:none}
+.grid{position:relative;display:grid;grid-template-columns:1fr 300px;height:100%;padding:34px 80px 0 30px}
+.brand h1{font-family:var(--ffh);font-weight:700;font-size:40px;line-height:1.1;letter-spacing:.5px}
+.brand h1 span{color:var(--pri)}
+.brand p{font-size:13px;color:var(--mut);margin-top:6px}
+ol{list-style:none;margin-top:20px;display:grid;gap:5px}
+li{display:grid;grid-template-columns:18px auto 1fr;align-items:center;gap:10px;font-size:13px;color:var(--dim);transition:color .3s}
+li .d{unicode-bidi:plaintext;font-size:11.5px;color:var(--mut);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transform:translateX(-6px);transition:all .35s}
+li.run,li.ok,li.warn,li.bad,li.skip{color:var(--cream)}
+li.ok .d,li.warn .d,li.bad .d,li.skip .d,li.run .d{opacity:1;transform:none}
+li.warn .d{color:var(--warn)}li.bad .d{color:var(--bad)}
+.ic{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;border:1.5px solid color-mix(in srgb,var(--cream) 24%,transparent)}
+li.run .ic{border-color:var(--pri);border-top-color:transparent;animation:spin .7s linear infinite}
+li.ok .ic{border-color:var(--ok);background:rgba(143,199,154,.12)}li.warn .ic{border-color:var(--warn);background:rgba(242,179,91,.12)}
+li.bad .ic{border-color:var(--bad);background:rgba(239,111,100,.12)}li.skip .ic{border-color:color-mix(in srgb,var(--cream) 36%,transparent)}
+.ic svg{width:11px;height:11px;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;display:none}
+li.ok .ic .k{display:block;stroke:var(--ok)}li.warn .ic .w{display:block;stroke:var(--warn)}li.bad .ic .x{display:block;stroke:var(--bad)}li.skip .ic .s{display:block;stroke:var(--mut)}
+.ic svg path{stroke-dasharray:20;stroke-dashoffset:20;animation:draw .35s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* الختم */
+.seal{position:relative;display:grid;place-items:center;align-self:center;margin-top:-26px}
+.seal svg.ring{width:270px;height:270px;overflow:visible}
+.seg{fill:none;stroke:color-mix(in srgb,var(--cream) 14%,transparent);stroke-width:9;stroke-linecap:butt;transition:stroke .45s}
+.seg.dot{stroke:none;fill:color-mix(in srgb,var(--cream) 14%,transparent)!important}.seg.dot.run{fill:var(--pri)!important;animation:pulse 1s ease-in-out infinite}.seg.dot.ok{fill:var(--pri)!important}.seg.dot.warn{fill:var(--warn)!important}.seg.dot.bad{fill:var(--bad)!important}.seg.dot.skip{fill:color-mix(in srgb,var(--cream) 30%,transparent)!important}
+.seg.run{stroke:var(--pri);animation:pulse 1s ease-in-out infinite}.seg.ok{stroke:var(--pri)}.seg.warn{stroke:var(--warn)}.seg.bad{stroke:var(--bad)}.seg.skip{stroke:color-mix(in srgb,var(--cream) 30%,transparent)}
+@keyframes pulse{50%{stroke-opacity:.45}}
+.rot{transform-origin:135px 135px;animation:spin 38s linear infinite}
+.rot text{font-size:11.2px;fill:var(--mut);letter-spacing:1.2px;font-family:Plex,sans-serif}
+.inner{fill:none;stroke:rgba(246,241,231,.14);stroke-width:1;stroke-dasharray:2 5}
+.core{position:absolute;width:118px;height:118px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#FFF8EE,#EADFCB);box-shadow:0 6px 24px rgba(0,0,0,.35),inset 0 0 0 4px rgba(217,119,87,.25)}
+.nologo .core img{display:none}
+.core img{width:78px;height:78px;object-fit:contain;transition:opacity .3s,transform .3s}
+.stamp{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;align-content:center;color:var(--pri);opacity:0;transform:scale(1.6) rotate(-14deg);border:3px double var(--pri);background:radial-gradient(circle at 35% 30%,#FFF8EE,#F1E6D3)}
+.stamp b{font-family:Cairo,sans-serif;font-size:26px;line-height:1}.stamp small{font-size:10.5px;font-weight:500;color:#8B5A44;margin-top:3px}
+.done .stamp{animation:stamp .5s cubic-bezier(.3,1.6,.5,1) forwards}.done .core img{opacity:0;transform:scale(.7)}
+.done .core{animation:thud .5s ease .12s}
+@keyframes stamp{60%{opacity:1;transform:scale(.92) rotate(-8deg)}100%{opacity:1;transform:scale(1) rotate(-8deg)}}
+@keyframes thud{40%{transform:scale(.95)}}
+.pct{position:absolute;bottom:-4px;font:500 12px Plex,sans-serif;color:var(--mut)}
+/* الشريط السفلي */
+.foot{position:absolute;left:30px;right:80px;bottom:22px;display:flex;align-items:center;gap:14px;font-size:11.5px;color:var(--mut)}
+.bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:color-mix(in srgb,var(--cream) 8%,transparent)}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pri2),var(--pri));transition:width .4s ease;margin-right:0}
+.fp{display:flex;align-items:center;gap:8px}
+.fp .cells{display:grid;grid-template-columns:repeat(8,6px);grid-auto-rows:6px;gap:2px;direction:ltr}
+.fp .cells span{background:color-mix(in srgb,var(--cream) 12%,transparent);border-radius:1.5px;transition:background .25s}
+.fp .cells span.on{background:var(--pri)}
+.fp .cells.scan span{animation:sc 1s linear infinite}
+@keyframes sc{50%{background:color-mix(in srgb,var(--cream) 26%,transparent)}}
+.grow{flex:1}
+.ver{direction:rtl}
+/* خيارات التخصيص */
+.bg-plain .card::before,.bg-plain .card::after{display:none}
+.bg-glow{--glow:color-mix(in srgb,var(--pri) 34%,var(--ink))}.bg-glow .card::before{display:none}
+.bg-grid .card::before{background:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:28px 28px;mask-image:none}
+.no-steps ol{display:none}.no-details li .d{display:none}.no-fp .fp{display:none}.no-ver .ver{display:none}.no-ringtext .rot{display:none}.no-pct .pct{display:none}.no-bar .bar{display:none}.no-rot .rot{animation:none}
+.no-anim .card,.no-anim .seg.run,.no-anim li.run .ic{animation:none!important;opacity:1;transform:none}
+.ring-none .seal svg.ring,.ring-none .pct{display:none}.ring-none .grid{grid-template-columns:1fr 220px}.ring-none .core{position:relative;width:150px;height:150px}.ring-none .core img{width:100px;height:100px}
+.stamp b{white-space:nowrap}
+.light .card{box-shadow:0 18px 50px rgba(0,0,0,.22),inset 0 0 0 1px rgba(0,0,0,.08)}
+</style>
+</head>
+<body>
+<div class="card" id="card">
+  <div class="grid">
+    <div>
+      <div class="brand"><h1>رواتبي<span>.</span></h1><p>نظام إعداد الرواتب وفق النظام المحاسبي الموحد</p></div>
+      <ol id="steps"></ol>
+    </div>
+    <div class="seal" id="seal">
+      <svg class="ring" viewBox="0 0 270 270" aria-hidden="true">
+        <defs><path id="tp" d="M135,135 m-100,0 a100,100 0 1,1 200,0 a100,100 0 1,1 -200,0"/></defs>
+        <g id="segs"></g>
+        <circle class="inner" cx="135" cy="135" r="112"/>
+        <g class="rot"><text text-anchor="middle"><textPath href="#tp" startOffset="50%">رواتبي ✦ فحص البرنامج وتهيئته ✦ مطابقة التفعيل مع الجهاز ✦ النظام المحاسبي الموحد ✦</textPath></text></g>
+      </svg>
+      <div class="core"><img src="../dist/logo.png" alt=""><div class="stamp"><b>جاهز</b><small>تم الفحص</small></div></div>
+      <div class="pct" id="pct">0%</div>
+    </div>
+  </div>
+  <div class="foot">
+    <div class="fp"><div class="cells" id="cells"></div><span>بصمة الجهاز</span><b id="fpt" dir="ltr" style="font-weight:500;letter-spacing:.5px"></b></div>
+    <span class="grow"></span><span class="ver" id="ver"></span>
+  </div>
+  <div class="bar"><i id="bar"></i></div>
+</div>
+<script>
+(function(){
+  var CFG={}; try{ CFG=JSON.parse(new URLSearchParams(location.search).get('c')||'{}'); }catch(e){}
+  var P=CFG.P||{}, rs=document.documentElement.style, card=document.getElementById('card');
+  ['ink','ink2','cream','mut','dim','pri','pri2','glow'].forEach(function(k){ if(P[k]) rs.setProperty('--'+k,P[k]); });
+  if(CFG.accent){ rs.setProperty('--pri',CFG.accent); rs.setProperty('--pri2',CFG.accent); }
+  rs.setProperty('--rad',(CFG.radius==null?22:CFG.radius)+'px');
+  var FF={Cairo:["Cairo,Plex,sans-serif","Plex,'Segoe UI',Tahoma,sans-serif"],Plex:["Plex,'Segoe UI',sans-serif","Plex,'Segoe UI',Tahoma,sans-serif"],Segoe:["'Segoe UI',Tahoma,sans-serif","'Segoe UI',Tahoma,sans-serif"]}[CFG.font]||null;
+  if(FF){ rs.setProperty('--ffh',FF[0]); rs.setProperty('--ffb',FF[1]); }
+  if(CFG.zoom&&CFG.zoom!==1) document.body.style.zoom=String(CFG.zoom);
+  var cl=[]; if(P.light) cl.push('light'); cl.push('bg-'+(CFG.bg||'ledger'),'ring-'+(CFG.ring||'segments'));
+  if(CFG.showLogo===false) cl.push('nologo'); if(CFG.showSteps===false) cl.push('no-steps'); if(CFG.showDetails===false) cl.push('no-details'); if(CFG.showFp===false) cl.push('no-fp'); if(CFG.showVer===false) cl.push('no-ver');
+  if(CFG.showRingText===false) cl.push('no-ringtext'); if(CFG.showPct===false) cl.push('no-pct'); if(CFG.showBar===false) cl.push('no-bar'); if(CFG.rotate===false) cl.push('no-rot'); if(CFG.animate===false) cl.push('no-anim');
+  document.body.className=cl.join(' ');
+  if(CFG.title!=null){ var h=document.querySelector('.brand h1'); h.textContent=CFG.title; if(CFG.titleDot!==false){ var sp=document.createElement('span'); sp.textContent='.'; h.appendChild(sp); } }
+  if(CFG.sub!=null) document.querySelector('.brand p').textContent=CFG.sub;
+  if(CFG.stamp!=null){ var sb=document.querySelector('.stamp b'),ss=document.querySelector('.stamp small'); if(sb) sb.textContent=CFG.stamp; if(ss) ss.textContent=CFG.stampSub||''; }
+  if(CFG.ringText){ var tp=document.querySelector('textPath'); if(tp) tp.textContent=CFG.ringText; }
+  var STEPS=[['files','فحص سلامة ملفات البرنامج'],['data','تهيئة مجلد البيانات'],['db','فتح قاعدة البيانات وفحص سلامتها'],['seed','تهيئة الدليل المحاسبي'],
+    ['hw','قراءة بصمة الجهاز'],['lic','مطابقة رمز التفعيل مع الجهاز'],['clock','فحص تاريخ الجهاز ووقته'],['ui','تهيئة الواجهة']];
+  var v=new URLSearchParams(location.search).get('v')||''; document.getElementById('ver').textContent=v?'الإصدار '+v:'';
+  var IC='<span class="ic"><svg class="k" viewBox="0 0 12 12"><path d="M2.5 6.3l2.3 2.2 4.7-5"/></svg><svg class="w" viewBox="0 0 12 12"><path d="M6 2.5v4.2M6 9.2v.1"/></svg><svg class="x" viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6"/></svg><svg class="s" viewBox="0 0 12 12"><path d="M3 6h6"/></svg></span>';
+  var ol=document.getElementById('steps'); ol.innerHTML=STEPS.map(function(s){return '<li id="s-'+s[0]+'">'+IC+'<span>'+s[1]+'</span><span class="d"></span></li>';}).join('');
+  // حلقة الختم: قطعة لكل خطوة
+  var g=document.getElementById('segs'),n=STEPS.length,R=124,C=135,gap=5,html='';
+  function pt(a){a=(a-90)*Math.PI/180;return [C+R*Math.cos(a),C+R*Math.sin(a)];}
+  STEPS.forEach(function(s,i){var a0=i*360/n+gap/2,a1=(i+1)*360/n-gap/2,p0=pt(a0),p1=pt(a1);
+    if(CFG.ring==='dots'){ var pm=pt((a0+a1)/2); html+='<circle class="seg dot" id="g-'+s[0]+'" cx="'+pm[0].toFixed(2)+'" cy="'+pm[1].toFixed(2)+'" r="9" style="fill:currentColor"/>'; return; }
+    html+='<path class="seg" id="g-'+s[0]+'" d="M'+p0[0].toFixed(2)+' '+p0[1].toFixed(2)+' A'+R+' '+R+' 0 0 1 '+p1[0].toFixed(2)+' '+p1[1].toFixed(2)+'"/>';});
+  g.innerHTML=html;
+  var cells=document.getElementById('cells'); cells.innerHTML=new Array(33).join('<span></span>'); cells.className='cells';
+  var done=0;
+  window.S=function(e){
+    if(e.fp){ var h=String(e.fp).replace(/[^0-9a-f]/gi,'').toLowerCase(); while(h.length<8) h+='0';
+      var sp=cells.querySelectorAll('span'),bits=''; for(var i=0;i<8;i++) bits+=('000'+parseInt(h[i],16).toString(2)).slice(-4);
+      cells.className='cells'; for(var j=0;j<32;j++) sp[j].className=bits[j]==='1'?'on':'';
+      document.getElementById('fpt').textContent=h.slice(0,4).toUpperCase()+'…'+h.slice(-4).toUpperCase(); return; }
+    if(e.done){ document.getElementById('seal').classList.add('done'); setTimeout(function(){document.getElementById('card').classList.add('out');},650); return; }
+    var li=document.getElementById('s-'+e.id),sg=document.getElementById('g-'+e.id); if(!li) return;
+    li.className=e.st; sg.setAttribute('class','seg '+e.st);
+    if(e.d) li.querySelector('.d').textContent=e.d;
+    if(e.id==='hw'&&e.st==='run') cells.className='cells scan';
+    if(e.st!=='run'){ done++; var p=Math.round(done/n*100); document.getElementById('bar').style.width=p+'%'; document.getElementById('pct').textContent=p+'%'; }
+  };
+})();
+</script>
+</body>
+</html>
