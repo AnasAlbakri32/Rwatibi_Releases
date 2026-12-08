@@ -375,10 +375,10 @@ function exportPayrollXlsx(o0){
   const sHdr = k => S({font:{bold:true, size:hsz, color:HF, name:font}, fill:hdrBg[k], border:{color:BORDER}, align:{h:'center', v:'center', wrap:true}});
   const nf = ['#,##0', '0', '#,##0.00', '0.00'].includes(st.numFmt) ? st.numFmt : '#,##0';
   const zb = st.zebra ? hex(st.zebraC, '#F6F8FD') : null;
-  const body = (c, alt) => { const x = {font:{size:sz, name:font, bold: (c.total && st.boldTotals) || (c.cat === 'net' && st.netBold) || undefined}, border:{color:BORDER}, align:{h: c.num ? 'center' : (c.key === 'full_name' || c.key === 'notes' || c.key === 'job_title') && st.nameAlign !== 'center' ? st.nameAlign : 'center', v:'center'}}; if(alt && zb) x.fill = zb; if(c.num) x.numFmt = nf; return S(x); };
+  const body = (c, alt) => { const x = {font:{size:sz, name:font, bold: (c.total && st.boldTotals) || (c.cat === 'net' && st.netBold) || undefined}, border:{color:BORDER}, align:{h: c.num ? 'center' : (c.key === 'full_name' || c.key === 'notes' || c.key === 'job_title') && st.nameAlign !== 'center' ? st.nameAlign : 'center', v:'center', wrap:true}}; if(alt && zb) x.fill = zb; if(c.num) x.numFmt = nf; return S(x); };
   const GB = hex(st.grandBg, '#EDF0FA'), GF = hex(st.grandFg, '#1E2A5E');
   const sGrand = c => { const x = {font:{bold:true, size:sz, color:GF, name:font}, fill:GB, border:{style:'medium', color:GF}, align:{h:'center', v:'center'}}; if(c.num) x.numFmt = nf; return S(x); };
-  const sSigL = S({font:{bold:true, color:GF, name:font}, align:{h:'center'}}), sSigN = S({font:{size:10, name:font}, align:{h:'center'}}), sSigLine = S({align:{h:'center'}, border:{color:'#AAB2CC', only:['bottom']}}), sPlain = S({});
+  const sSigL = S({font:{bold:true, size:12, color:GF, name:font}, align:{h:'center', v:'center', wrap:true}}), sSigN = S({font:{size:11, name:font}, align:{h:'center', v:'center', wrap:true}}), sSigLine = S({align:{h:'center'}, border:{color:'#AAB2CC', only:['bottom']}}), sPlain = S({});
   const r3 = v => Math.round(v * 1000) / 1000;
   const sums = {}; numK.forEach(k => sums[k] = 0); vals.forEach(v => numK.forEach(k => { sums[k] += v[k] || 0; }));
   const info = (e, k) => k === 'full_name' ? e.full_name : k === 'job_title' ? e.job_title : k === 'iban' ? e.iban : k === 'notes' ? e.notes : e[k];
@@ -399,16 +399,28 @@ function exportPayrollXlsx(o0){
   heights[hdrNo] = Math.max(16, Number(st.hdrH) || 40);
   if(Number(st.rowH) > 0) for(let i = 0; i < list.length; i++) heights[hdrNo + 1 + i] = Number(st.rowH);
   const rows = [...pre, headerRow, ...dataRows];
-  if(o.grand) rows.push(grandRow);
+  if(o.grand){
+    rows.push(grandRow);
+    // دمج خلية «المجموع النهائي» عبر أعمدة بيانات الموظف (قبل أول عمود مبالغ)
+    const firstNum = C.findIndex(c => c.num); const gr = rows.length;
+    if(firstNum > 1){ const lab = grandRow[o.serial ? 1 : 0]; grandRow[0] = {v: lab.v, s: lab.s}; for(let i = 1; i < firstNum; i++) grandRow[i] = {v:'', s: lab.s}; merges.push(['A' + gr, XLSXLite.colLetter(firstNum - 1) + gr]); }
+  }
   if(o.signatures){
     const items = (G_sigItems() || []).filter(x => x && (x.label || x.name)).slice(0, 8);
     const sg = items.length ? items : [{label:t('signature_preparer')}, {label:t('signature_auditor_sig')}, {label:t('signature_manager')}];
-    const pos = sg.map((_, i) => Math.min(totalCols - 1, Math.floor((i + .5) * totalCols / sg.length)));
-    const row = fn => { const r = Array(totalCols).fill({v:'', s:sPlain}); sg.forEach((it, i) => { r[pos[i]] = fn(it); }); return r; };
-    const blank = Array(totalCols).fill({v:'', s:sPlain});
-    rows.push(blank, blank, row(it => ({v: it.label || '', s: sSigL})));
-    if(sg.some(x => x.name)) rows.push(row(it => ({v: it.name || '', s: sSigN})));
-    rows.push(row(() => ({v:'', s: sSigLine})));
+    // لكل توقيع نطاق أعمدة مدموج خاص به حتى يظهر النص كاملاً دون تداخل
+    const span = sg.map((_, i) => [Math.floor(i * totalCols / sg.length), Math.max(Math.floor(i * totalCols / sg.length), Math.floor((i + 1) * totalCols / sg.length) - 1)]);
+    const blank = () => Array(totalCols).fill({v:'', s:sPlain});
+    const sigRow = (fn, h, line) => {
+      const r = blank(); rows.push(r); const n = rows.length; if(h) heights[n] = h;
+      sg.forEach((it, i) => { let [a, z] = span[i]; if(line && z - a >= 2){ a++; z--; }
+        r[a] = fn(it); for(let c = a + 1; c <= z; c++) r[c] = {v:'', s: r[a].s};
+        if(z > a) merges.push([XLSXLite.colLetter(a) + n, XLSXLite.colLetter(z) + n]); });
+    };
+    rows.push(blank()); rows.push(blank());
+    sigRow(it => ({v: it.label || '', s: sSigL}), 22);
+    if(sg.some(x => x.name)) sigRow(it => ({v: it.name || '', s: sSigN}), 20);
+    sigRow(() => ({v:'', s: sSigLine}), 30, true);
   }
   const W = {employee_no:12, full_name:28, job_title:20, education_level:14, job_grade:8, job_stage:8, iban:26, notes:24, totalEntitlements:14, totalDeductions:14, netSalary:15, __n:5};
   const ws = Math.max(.6, Math.min(2, Number(st.widthScale) || 1));

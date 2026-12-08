@@ -1,6 +1,6 @@
 {
- "version": "5.5.26",
- "generated_at": "2026-12-08T17:01:26.441Z",
+ "version": "5.5.27",
+ "generated_at": "2026-12-08T17:07:51.035Z",
  "files": {
   "dist/assets/Activation-Bh-wT6Rv.js": {
    "sha256": "3bf7386f037691964345918ab8176bdbcd4e12ff71eb269954b8dd4a49ed370f",
@@ -699,8 +699,8 @@
    "size": 6244
   },
   "electron/db/payreport_core.js": {
-   "sha256": "df3baf5c679fae2182b56a51fb7bc3a5f7e3ea74b03e0274c028ac831122bd43",
-   "size": 42239
+   "sha256": "aab883743acc6e2856ffd50ddd1c4f7c46a73f21e4098b2c5d81988b95fe1490",
+   "size": 43227
   },
   "electron/db/payroll.js": {
    "sha256": "9835bf1400600236a775938436bf15751654c7959a076534944e5aac54076bdf",
@@ -807,9 +807,9 @@
    "size": 50133
   },
   "package.json": {
-   "sha256": "393e8e7e3b4138fc25d9957fc80b65496ced566168fa14e7cdccf8ef135f4234",
+   "sha256": "6c3c3b6977997795a160061eebc533f27d6f94dede611ff8ed3fa7da68427097",
    "size": 1149
   }
  },
- "notes": "ترتيب الأعمدة الافتراضي الجديد، إخفاء الأعمدة الصفرية وتاريخ السحب افتراضيا، وتنسيق Excel جاهز للإدارة العليا"
+ "notes": "ملف Excel: توسيط الخلايا والتفاف النص، دمج المجموع النهائي، وتنسيق التواقيع بنطاق خاص لكل توقيع"
 }
