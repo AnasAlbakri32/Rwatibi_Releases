@@ -18,23 +18,27 @@ module.exports = function make(G) {
   const esc2 = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
   function catalog(){
-    const info = [
-      {key:'employee_no', label:t('employee_no'), cat:'info', w:1.1},
-      {key:'full_name', label:t('employee_full_name'), cat:'info', w:2.4},
-      {key:'job_title', label:t('job_title_field'), cat:'info', w:1.7},
-      {key:'education_level', label:t('education_level'), cat:'info', w:1.2},
-      {key:'job_grade', label:t('job_grade'), cat:'info', w:.9},
-      {key:'job_stage', label:t('job_stage'), cat:'info', w:.9},
-      {key:'iban', label:t('iban_label'), cat:'info', w:2.2, off:true},
-      {key:'notes', label:t('booklet_notes'), cat:'info', w:1.6, off:true},
-    ];
+    // الترتيب الافتراضي المعتمد للتقرير وملف Excel (lay:3)
+    const I = (key, label, w, off) => ({key, label, cat:'info', w, off});
+    const E = (key, label) => ({key, label, cat:'ent', num:true, w:1});
+    const D = (key, label) => ({key, label, cat:'ded', num:true, w:1});
+    const LB = {location_allowance:'مخصصات الموقع الجغرافي', university_allowance:'مخصصات بحثية', retirement_15_entitlement:'المساهمة التقاعدية 15٪ (استحقاق)',
+      retirement_15_deduction:'المساهمة التقاعدية 15٪ (استقطاع)', other_deduction:'استقطاعات اخرى'};
+    const ef = k => { const f = ENTITLEMENT_FIELDS.find(x => x.key === k); return f ? E(k, LB[k] || f.label) : null; };
+    const df = k => { const f = DEDUCTION_FIELDS.find(x => x.key === k); return f ? D(k, LB[k] || f.label) : null; };
+    const ents = ['base_salary','cert_allowance','craft_allowance','position_allowance','engineering_allowance','professional_allowance','hazard_allowance','location_allowance','marriage_allowance','children_allowance','retirement_15_entitlement','university_allowance'];
+    const deds = ['income_tax','social_care','retirement_15_deduction','retirement_withholding_10','advance_deduction','other_deduction'];
+    // أي حقل غير مذكور أعلاه يبقى في مكانه ضمن مجموعته حتى لا يضيع من المجاميع
+    const rest = (all, used) => all.map(f => f.key).filter(k => !used.includes(k));
     return [
-      ...info,
-      ...ENTITLEMENT_FIELDS.map(f => ({key:f.key, label:f.label, cat:'ent', num:true, w:1})),
+      I('employee_no', t('employee_no'), 1.1), I('full_name', t('employee_full_name'), 2.4), I('job_title', t('job_title_field'), 1.7),
+      I('job_grade', t('job_grade'), .9), I('job_stage', t('job_stage'), .9), I('education_level', t('education_level'), 1.2),
+      ...[...ents, ...rest(ENTITLEMENT_FIELDS, ents)].map(ef).filter(Boolean),
       {key:'totalEntitlements', label:t('total_entitlements'), cat:'ent', num:true, total:true, w:1.1},
-      ...DEDUCTION_FIELDS.map(f => ({key:f.key, label:f.label, cat:'ded', num:true, w:1})),
+      ...[...deds, ...rest(DEDUCTION_FIELDS, deds)].map(df).filter(Boolean),
       {key:'totalDeductions', label:t('total_deductions'), cat:'ded', num:true, total:true, w:1.1},
       {key:'netSalary', label:t('net_salary'), cat:'net', num:true, total:true, w:1.2},
+      I('iban', t('iban_label'), 2.2, true), I('notes', t('booklet_notes'), 1.6, true),
     ];
   }
   const SORT_KEYS = () => [
@@ -108,7 +112,7 @@ module.exports = function make(G) {
   const rwbReportTemplates = () => Object.keys(TEMPLATES).map(k => Object.assign({key: k}, TEMPLATES[k]));
   
   function defaults(){
-    return {title:'', cols: catalog().map(c => ({key:c.key, on: !c.off})), sorts:[], filters:{name:'', no:'', education:'', grade:'', stage:'', title:''}, recalc:true, perPage:DEF_PER, signatures:true, tpl:'modern', cc:{}, v:2};
+    return {title:'', cols: catalog().map(c => ({key:c.key, on: !c.off})), sorts:[], filters:{name:'', no:'', education:'', grade:'', stage:'', title:''}, recalc:true, perPage:DEF_PER, signatures:true, tpl:'modern', cc:{}, hideZero:true, hideDate:true, lay:3, v:2};
   }
   function load(){
     let o = null; try{ o = JSON.parse(localStorage.getItem(KEY) || 'null'); }catch(e){}
@@ -167,12 +171,13 @@ module.exports = function make(G) {
     const o = opts || load();
     const T = tokens(o), S = T.scale, fz = n => Math.round(n * S * 100) / 100;
     const cat = Object.fromEntries(catalog().map(c => [c.key, c]));
-    const cols = o.cols.filter(c => c.on && cat[c.key]).map(c => cat[c.key]);
+    let cols = o.cols.filter(c => c.on && cat[c.key]).map(c => cat[c.key]);
     const _hn = rwbHeadNames(), org = _hn.main, region = '', directorate = _hn.sub;
     const printDate = fmtDate(new Date().toISOString().slice(0, 10));
     const NAVY = '#1E2A5E';
     let list = employeesCache.filter(e => e.payroll_month === activePayrollMonth);
     list = applySort(applyFilters(list, o.filters), o.sorts);
+    if(o.hideZero && list.length){ const vs = list.map(rowValues); cols = cols.filter(c => !(c.num && !c.total && vs.every(v => !v[c.key]))); }
     const per = Math.max(5, Math.min(40, Number(o.perPage) || DEF_PER));
     const pages = []; for(let i = 0; i < list.length; i += per) pages.push(list.slice(i, i + per)); if(!pages.length) pages.push([]);
     const title = (o.title || '').trim() || t('payroll_report_title');
@@ -338,9 +343,9 @@ function ctExportXlsx(typeFilter){
 const XL_PAPER = {A4: 9, A3: 8, A5: 11, Legal: 5, Letter: 1};
 function xlDefaults(){
   return {title:'', sheetName:'', cols: catalog().map(c => ({key:c.key, on: !c.off})), sorts:[], filters:{name:'', no:'', education:'', grade:'', stage:'', title:''}, recalc:true,
-    serial:true, grand:true, hideZero:false, sub:{region:true, month:true, date:true, count:true}, note:'', signatures:true,
-    st:{hdrI:'#1E2A5E', hdrE:'#1E2A5E', hdrD:'#1E2A5E', hdrN:'#1E2A5E', hdrFg:'#FFFFFF', titleFg:'#1E2A5E', zebra:true, zebraC:'#F6F8FD', border:'#C6CCDD', grandBg:'#EDF0FA', grandFg:'#1E2A5E', font:'Calibri', size:11, hdrSize:10, hdrH:40, rowH:0, numFmt:'#,##0', nameAlign:'center', netBold:true, boldTotals:false, widthScale:1},
-    sh:{zoom:90, freezeHdr:true, freezeCols:0, filter:false, rtl:true, grid:true, tabColor:'', orient:'landscape', paper:'A4', fit:true, repeatHdr:true, marginTop:.5, marginBottom:.5, marginLeft:.3, marginRight:.3, header:true}, v:1};
+    serial:true, grand:true, hideZero:true, hideDate:true, sub:{region:true, month:true, date:true, count:true}, note:'', signatures:true,
+    st:{hdrI:'#5B4BDB', hdrE:'#0E9F8E', hdrD:'#E8590C', hdrN:'#2F9E44', hdrFg:'#FFFFFF', titleFg:'#5B4BDB', zebra:true, zebraC:'#F3F0FF', border:'#C6CCDD', grandBg:'#FFF3BF', grandFg:'#5B4BDB', font:'Calibri', size:11, hdrSize:10, hdrH:40, rowH:0, numFmt:'#,##0', nameAlign:'center', netBold:true, boldTotals:true, widthScale:1},
+    sh:{zoom:90, freezeHdr:true, freezeCols:2, filter:false, rtl:true, grid:true, tabColor:'', orient:'landscape', paper:'A4', fit:true, repeatHdr:true, marginTop:.5, marginBottom:.5, marginLeft:.3, marginRight:.3, header:true}, lay:3, v:1};
 }
 function exportPayrollXlsx(o0){
   if(isContractMode()){ ctExportXlsx('__all'); return; }
@@ -381,7 +386,7 @@ function exportPayrollXlsx(o0){
     return C.map(c => ({v: c.key === '__n' ? idx + 1 : c.num ? r3(v[c.key] || 0) : (info(emp, c.key) == null ? '' : info(emp, c.key)), s: body(c, alt)})); });
   const grandRow = C.map((c, ci) => ({v: c.key === '__n' ? '' : c.num ? r3(sums[c.key]) : (ci === (o.serial ? 1 : 0) ? t('grand_total_label') : ''), s: sGrand(c)}));
   const org = window.__orgName || t('app_title');
-  const subLine = [o.sub.region ? (window.__accountingRegion || '') : '', o.sub.month ? `${t('payroll_month_label')}: ${monthLabel(activePayrollMonth)}` : '', o.sub.date ? `${t('report_print_date')}: ${fmtDate(new Date().toISOString().slice(0,10))}` : '', o.sub.count ? `${t('employees_count')} : ${list.length}` : ''].filter(Boolean).join('    |    ');
+  const subLine = [o.sub.region ? (window.__accountingRegion || '') : '', o.sub.month ? `${t('payroll_month_label')}: ${monthLabel(activePayrollMonth)}` : '', (o.sub.date && !o.hideDate) ? `${t('report_print_date')}: ${fmtDate(new Date().toISOString().slice(0,10))}` : '', o.sub.count ? `${t('employees_count')} : ${list.length}` : ''].filter(Boolean).join('    |    ');
   const ttl = (o.title || '').trim() || t('payroll_report_title');
   const fill = (n, s) => Array(totalCols).fill({v:'', s});
   const pre = [], merges = [], heights = {};
@@ -407,7 +412,7 @@ function exportPayrollXlsx(o0){
   }
   const W = {employee_no:12, full_name:28, job_title:20, education_level:14, job_grade:8, job_stage:8, iban:26, notes:24, totalEntitlements:14, totalDeductions:14, netSalary:15, __n:5};
   const ws = Math.max(.6, Math.min(2, Number(st.widthScale) || 1));
-  const colWidths = C.map((c, i) => ({index:i, width: Math.round((W[c.key] || 12) * ws * 10) / 10}));
+  const colWidths = C.map((c, i) => ({index:i, width: Math.round((W[c.key] || 13) * ws * 10) / 10}));
   const nm = String(o.sheetName || t('payroll_financial')).replace(/[\\\/\?\*\[\]:]/g, ' ').slice(0, 31) || t('payroll_financial');
   const lastData = hdrNo + list.length;
   XLSXLite.downloadWorkbook(`${ttl}_${activePayrollMonth}.xlsx`, nm, rows, {
