@@ -142,8 +142,12 @@ module.exports = function make(G) {
       return true;
     });
   }
-  function applySort(list, sorts){
-    if(!sorts.length) return list;
+  function applySort(list, sorts, order){
+    if(!sorts.length){   // بلا فرز صريح: ترتيب جدول البرنامج (معرّفات الصفوف كما تظهر) إن وصل، والباقي في نهايته
+      if(!Array.isArray(order) || !order.length) return list;
+      const pos = new Map(order.map((id, i) => [id, i])), at = e => pos.has(e.id) ? pos.get(e.id) : order.length;
+      return list.slice().sort((a, b) => at(a) - at(b));
+    }
     const NUMK = new Set(['netSalary', 'totalEntitlements', 'totalDeductions']);
     const cache = new Map(list.map(e => [e, NUMK.size ? rowValues(e) : null]));
     return list.slice().sort((a, b) => {
@@ -344,7 +348,7 @@ function exportPayrollXlsx(o0){
   const cat = Object.fromEntries(catalog().map(c => [c.key, c]));
   const cols = (o.cols || []).filter(c => c.on && cat[c.key]).map(c => cat[c.key]);
   let list = employeesCache.filter(e => e.payroll_month === activePayrollMonth);
-  list = applySort(applyFilters(list, o.filters), o.sorts || []);
+  list = applySort(applyFilters(list, o.filters), o.sorts || [], o.order);
   if(!list.length){ toast(t('no_data')); return; }
   const st = o.st, sh = o.sh, numK = cols.filter(c => c.num).map(c => c.key);
   const visEnt = cols.filter(c => c.cat === 'ent' && !c.total).map(c => c.key), visDed = cols.filter(c => c.cat === 'ded' && !c.total).map(c => c.key);
